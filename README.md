@@ -30,10 +30,8 @@ npx wrangler dev  # serve dist/ the way Cloudflare does (_redirects, _headers, 4
 
 ## Adding a session
 
-1. Put the photos in `src/assets/sessions/<First_Last>/`.
-2. Add `src/content/sessions/<First_Last>.md` (copy an existing one). `position` sets the
-   order on the home page; `views` picks a layout `type` and the photos for each row.
-3. Add the session to `SESSION_ORDER` in `src/lib/content.ts` (prev/next order).
+See **[docs/adding-sessions.md](docs/adding-sessions.md)**: adding photos and a session file,
+choosing row layouts, previewing, publishing, and what build errors mean.
 
 ## Deploy
 
