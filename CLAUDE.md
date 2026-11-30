@@ -15,12 +15,19 @@ of the port was to look and animate **identically** to the old site; keep it tha
 ## Commands
 
 ```sh
-npm run dev       # http://localhost:4321
+npm run dev       # dev server + Cloudflare quick tunnel (scripts/dev-tunnel.mjs); prints a PUBLIC URL
+npm run dev:local # dev server only, http://localhost:4321
 npm run build     # -> dist/ (first build ~3 min: AVIF encoding; cached afterwards)
 npm run preview   # serve dist/
 npx wrangler dev  # serve dist/ like production (_redirects, _headers, 404) - use for checks
 npm run deploy    # build + wrangler deploy to Cloudflare
 ```
+
+`npm run dev` is for humans previewing over SSH: it exposes the dev server publicly via a
+random `*.trycloudflare.com` URL (or a named tunnel if `DEV_TUNNEL_TOKEN`/`DEV_TUNNEL_HOSTNAME`
+are set). For your own checks use `npm run dev:local`, which Astro runs in the background when an
+agent starts it (`npx astro dev stop` to stop), or build + `npx wrangler dev`. When the user asks
+for a preview link, run `npm run dev` in the background and give them the printed Tunnel URL.
 
 There are no tests or linter in CI. Verify changes by building and checking pages in a browser.
 

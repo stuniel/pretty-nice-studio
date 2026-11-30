@@ -130,8 +130,12 @@ If you forget, the session still works and is added at the end of the cycle.
 npm run dev
 ```
 
-Open <http://localhost:4321/> to see the home page slider, and
-<http://localhost:4321/sessions/jane_doe/> for the session page. Check it on a narrow
+It prints two addresses: **Local** (on the machine itself) and **Tunnel**, a public
+`https://...trycloudflare.com` link that works in any browser or on a phone, useful when you
+work on a remote machine over SSH. The tunnel link appears within about a minute and changes
+every time you start `npm run dev`. Use `npm run dev:local` if you don't want a public link.
+
+Open the home page (`/`) to see the slider, and `/sessions/jane_doe/` for the session page. Check it on a narrow
 browser window too. Phones and tablets show the rows stacked vertically. Then
 [publish](#preview-and-publish).
 
@@ -174,8 +178,8 @@ Tips:
 
 ## Preview and publish
 
-1. **Preview locally** with `npm run dev`. Changes to files show up in the browser
-   immediately.
+1. **Preview** with `npm run dev`, locally or through the tunnel link it prints. Changes
+   to files show up in the browser immediately.
 2. **Check the production build** with `npm run build`. This is also what catches mistakes
    (see below). The first build after adding photos takes a few minutes while it
    creates the image versions; later builds reuse them.
