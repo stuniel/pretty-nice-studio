@@ -4,6 +4,31 @@ Website for Pretty Nice Studio (fashion & beauty retouching): https://www.pretty
 Astro static site wrapping a React app that was ported from a 2019 Gatsby 2 site. The goal
 of the port was to look and animate **identically** to the old site; keep it that way.
 
+## Preview links: always via the tunnel
+
+The user works on this machine remotely (over SSH), so `localhost` links are useless to them.
+**Whenever the user asks for a link, preview, or URL to see the site or a change, give them the
+tunnel URL, never a localhost/127.0.0.1 address.** Steps:
+
+1. **Reuse a running tunnel.** If `pgrep -f scripts/dev-tunnel.mjs` finds the launcher and
+   `.astro/dev-tunnel-url` exists, that file holds the current URL. Skip to step 3.
+2. **Otherwise start it** in the background (keep it running after you reply):
+   `mkdir -p .astro && npm run dev > .astro/dev-tunnel.log 2>&1`. Wait until `.astro/dev-tunnel-url` appears.
+   It is written once the URL resolves, usually within ~30-90 s. If it doesn't appear after
+   2 minutes, read `.astro/dev-tunnel.log` (`cloudflared` not installed? port in use?) and
+   report the problem instead of a link.
+3. **Check it works** (`curl -s -o /dev/null -w '%{http_code}' <url>/` gives `200`), then give the
+   URL, plus the path of the page you changed (e.g. `<url>/sessions/jane_doe/`).
+
+Notes:
+- The URL lives as long as the launcher. Restarting gives a new random URL, so don't restart it
+  just to pick up changes: the dev server live-reloads file edits.
+- The link is public. Stop the tunnel (`pkill -f scripts/dev-tunnel.mjs`) when the user is done
+  or asks you to.
+- If `DEV_TUNNEL_TOKEN` / `DEV_TUNNEL_HOSTNAME` are set, the launcher uses that named tunnel and
+  the URL is stable.
+- For your own checks (not for the user) use `npm run dev:local` or build + `npx wrangler dev`.
+
 ## Setup
 
 - Node 22 (`.nvmrc`; Astro needs >= 22.12, some deps prefer >= 22.19). `npm install`.
@@ -23,11 +48,8 @@ npx wrangler dev  # serve dist/ like production (_redirects, _headers, 404) - us
 npm run deploy    # build + wrangler deploy to Cloudflare
 ```
 
-`npm run dev` is for humans previewing over SSH: it exposes the dev server publicly via a
-random `*.trycloudflare.com` URL (or a named tunnel if `DEV_TUNNEL_TOKEN`/`DEV_TUNNEL_HOSTNAME`
-are set). For your own checks use `npm run dev:local`, which Astro runs in the background when an
-agent starts it (`npx astro dev stop` to stop), or build + `npx wrangler dev`. When the user asks
-for a preview link, run `npm run dev` in the background and give them the printed Tunnel URL.
+`npm run dev:local` run by an agent is detached into the background by Astro (`npx astro dev stop`
+to stop). `npm run dev` stays in the foreground; see "Preview links" above.
 
 There are no tests or linter in CI. Verify changes by building and checking pages in a browser.
 

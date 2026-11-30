@@ -12,7 +12,7 @@
 
 import { spawn, spawnSync } from 'node:child_process'
 import { Resolver } from 'node:dns/promises'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -21,6 +21,8 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const ASTRO = fileURLToPath(new URL('../node_modules/.bin/astro', import.meta.url))
 const { DEV_TUNNEL_TOKEN, DEV_TUNNEL_HOSTNAME } = process.env
 const NAMED_TUNNEL_PORT = 4321
+// The current tunnel URL, for scripts and agents to reuse a running tunnel (see CLAUDE.md).
+const URL_FILE = join(ROOT, '.astro', 'dev-tunnel-url')
 
 const children = []
 const tempDirs = []
@@ -31,6 +33,7 @@ function shutdown (code = 0) {
   shuttingDown = true
   for (const child of children) if (child.exitCode === null) child.kill('SIGTERM')
   for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true })
+  rmSync(URL_FILE, { force: true })
   setTimeout(() => process.exit(code), 500)
 }
 process.on('SIGINT', () => shutdown(0))
@@ -61,6 +64,8 @@ async function announce (url, port, named) {
   if (!named && !(await waitForDns(new URL(url).hostname))) {
     console.warn(`[tunnel] ${ url } is not resolving yet; it may take another minute.`)
   }
+  mkdirSync(join(ROOT, '.astro'), { recursive: true })
+  writeFileSync(URL_FILE, `${ url }\n`)
   banner([
     `Tunnel: ${ url }`,
     `Local:  http://localhost:${ port }`,
