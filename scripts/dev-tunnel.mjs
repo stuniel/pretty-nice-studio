@@ -21,8 +21,11 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const ASTRO = fileURLToPath(new URL('../node_modules/.bin/astro', import.meta.url))
 const { DEV_TUNNEL_TOKEN, DEV_TUNNEL_HOSTNAME } = process.env
 const NAMED_TUNNEL_PORT = 4321
+const TUNNEL_ATTEMPTS = 4
 // The current tunnel URL, for scripts and agents to reuse a running tunnel (see CLAUDE.md).
 const URL_FILE = join(ROOT, '.astro', 'dev-tunnel-url')
+// This launcher's PID, per checkout (another worktree may run its own tunnel).
+const PID_FILE = join(ROOT, '.astro', 'dev-tunnel.pid')
 
 const children = []
 const tempDirs = []
@@ -34,10 +37,13 @@ function shutdown (code = 0) {
   for (const child of children) if (child.exitCode === null) child.kill('SIGTERM')
   for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true })
   rmSync(URL_FILE, { force: true })
+  rmSync(PID_FILE, { force: true })
   setTimeout(() => process.exit(code), 500)
 }
 process.on('SIGINT', () => shutdown(0))
 process.on('SIGTERM', () => shutdown(0))
+mkdirSync(join(ROOT, '.astro'), { recursive: true })
+writeFileSync(PID_FILE, `${ process.pid }\n`)
 
 function banner (lines) {
   const width = Math.max(...lines.map(line => line.length)) + 4
@@ -77,8 +83,8 @@ function hasCloudflared () {
   return spawnSync('cloudflared', ['--version'], { stdio: 'ignore' }).status === 0
 }
 
-function startTunnel (port) {
-  if (!hasCloudflared()) {
+function startTunnel (port, attempt = 1) {
+  if (attempt === 1 && !hasCloudflared()) {
     banner([
       'cloudflared is not installed - running without a tunnel.',
       'Install: brew install cloudflared   (macOS)',
@@ -88,7 +94,7 @@ function startTunnel (port) {
   }
 
   const named = Boolean(DEV_TUNNEL_TOKEN)
-  if (named && port !== NAMED_TUNNEL_PORT) {
+  if (attempt === 1 && named && port !== NAMED_TUNNEL_PORT) {
     console.warn(`[tunnel] Dev server is on port ${ port }, but the named tunnel routes to ${ NAMED_TUNNEL_PORT }. Free that port and restart.`)
   }
 
@@ -107,9 +113,11 @@ function startTunnel (port) {
 
   let url = named ? `https://${ DEV_TUNNEL_HOSTNAME || '<your tunnel hostname>' }` : null
   let announced = false
+  let lastError = ''
   const onOutput = chunk => {
     const text = chunk.toString()
     if (process.env.DEV_TUNNEL_DEBUG) process.stderr.write(`[cloudflared] ${ text }`)
+    lastError = text.match(/(?:ERR|failed).*/)?.[0] ?? lastError
     url ||= text.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/)?.[0]
     if (announced || !url || !/Registered tunnel connection/.test(text)) return
     announced = true
@@ -119,7 +127,16 @@ function startTunnel (port) {
   tunnel.stderr.on('data', onOutput)
   tunnel.on('exit', code => {
     if (shuttingDown) return
-    console.error(`[tunnel] cloudflared exited (code ${ code }). Dev server keeps running locally; set DEV_TUNNEL_DEBUG=1 for details.`)
+    const reason = lastError ? `: ${ lastError.trim() }` : ` (code ${ code })`
+    // Creating a quick tunnel fails now and then on Cloudflare's side, and is rate limited
+    // (status 429) after many starts in a short time; waiting a bit and retrying usually works.
+    if (!announced && attempt < TUNNEL_ATTEMPTS) {
+      const delay = 15 * attempt
+      console.warn(`[tunnel] cloudflared failed${ reason }. Retrying in ${ delay } s (${ attempt + 1 }/${ TUNNEL_ATTEMPTS })...`)
+      setTimeout(() => startTunnel(port, attempt + 1), delay * 1000)
+      return
+    }
+    console.error(`[tunnel] cloudflared failed${ reason }. Dev server keeps running locally; set DEV_TUNNEL_DEBUG=1 for details.`)
   })
 }
 

@@ -31,20 +31,22 @@ The user works on this machine remotely (over SSH), so `localhost` links are use
 **Whenever the user asks for a link, preview, or URL to see the site or a change, give them the
 tunnel URL, never a localhost/127.0.0.1 address.** Steps:
 
-1. **Reuse a running tunnel.** If `pgrep -f scripts/dev-tunnel.mjs` finds the launcher and
-   `.astro/dev-tunnel-url` exists, that file holds the current URL. Skip to step 3.
+1. **Reuse a running tunnel.** If `.astro/dev-tunnel-url` exists and the launcher is alive
+   (`kill -0 "$(cat .astro/dev-tunnel.pid)"`), that file holds the current URL. Skip to step 3.
+   (Both files are per checkout; don't use `pgrep`/`pkill`, another worktree may run its own tunnel.)
 2. **Otherwise start it** in the background (keep it running after you reply):
    `mkdir -p .astro && npm run dev > .astro/dev-tunnel.log 2>&1`. Wait until `.astro/dev-tunnel-url` appears.
    It is written once the URL resolves, usually within ~30-90 s. If it doesn't appear after
-   2 minutes, read `.astro/dev-tunnel.log` (`cloudflared` not installed? port in use?) and
-   report the problem instead of a link.
+   3 minutes, read `.astro/dev-tunnel.log` (`cloudflared` not installed? port in use? `status 429`
+   means Cloudflare rate-limits new quick tunnels after many starts; the launcher retries for
+   ~90 s) and report the problem instead of a link.
 3. **Check it works** (`curl -s -o /dev/null -w '%{http_code}' <url>/` gives `200`), then give the
    URL, plus the path of the page you changed (e.g. `<url>/sessions/jane_doe/`).
 
 Notes:
 - The URL lives as long as the launcher. Restarting gives a new random URL, so don't restart it
   just to pick up changes: the dev server live-reloads file edits.
-- The link is public. Stop the tunnel (`pkill -f scripts/dev-tunnel.mjs`) when the user is done
+- The link is public. Stop the tunnel (`kill "$(cat .astro/dev-tunnel.pid)"`) when the user is done
   or asks you to.
 - If `DEV_TUNNEL_TOKEN` / `DEV_TUNNEL_HOSTNAME` are set, the launcher uses that named tunnel and
   the URL is stable.
