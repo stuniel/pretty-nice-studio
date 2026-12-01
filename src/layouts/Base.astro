@@ -11,7 +11,8 @@ interface Props {
 
 const { route, data, pageContext } = Astro.props
 
-const SITE_URL = 'https://www.prettynicestudio.com'
+// `site` in astro.config.mjs
+const SITE_URL = Astro.site!.origin
 const TITLE = 'Pretty Nice Studio - fashion & beauty retouch'
 const DESCRIPTION = 'We are retouching studio based in Poland, working worldwide. Specializing in high-end beauty and fashion retouch for photographers, creatives and fashion brands from all over the world.'
 
