@@ -1,10 +1,12 @@
 # CLAUDE.md
 
-Website for Pretty Nice Studio (fashion & beauty retouching): https://www.prettynicestudio.com.
-Astro static site wrapping a React app that was ported from a 2019 Gatsby 2 site. The goal
-of the port was to look and animate **identically** to the old site; keep it that way.
+Sabina's photography portfolio. Not launched yet: https://sabinastu.daniel-ae9.workers.dev
+(no custom domain). It started as a copy of the Pretty Nice Studio site, an Astro static site
+wrapping a React app ported from a 2019 Gatsby 2 site, so it shares that code. For now it
+also still has Pretty Nice Studio's content and branding: see "Launch checklist" below.
+Unlike Pretty Nice Studio, this site may change its design freely.
 
-**This branch is Pretty Nice Studio** (`pretty-nice-studio-astro`).
+**This branch is Sabina's portfolio** (`sabinastu-astro`).
 
 ## This repo hosts two sites (one branch each)
 
@@ -79,32 +81,37 @@ There are no tests or linter in CI. Verify changes by building and checking page
 ## Git
 
 - Remote: `origin` = `git@github.com:stuniel/pretty-nice-studio.git`.
-- Pretty Nice Studio work goes on **`pretty-nice-studio-astro`** (or branches off it). It replaces
-  `master` (the old Gatsby site) after the domain cutover. See the two-sites section above.
+- Portfolio work goes on **`sabinastu-astro`** (or branches off it). It is this site's main
+  branch for good: never merge it into `master` or `pretty-nice-studio-astro`, or the other way
+  round. See the two-sites section above.
 - Commit messages: short imperative subject, explanatory body.
 
 ## Deploy
 
 - Hosting: **Cloudflare Workers static assets** (not Pages), config in `wrangler.jsonc`.
   Account: "Daniel@launchable.studio's Account" (`eae9109b7b4a4c1ec716bfd107501e77`).
-- Worker: `pretty-nice-studio`. Deploys are manual: `npm run deploy` (needs `npx wrangler login` with access to that account).
+- Worker: `sabinastu`. Deploys are manual: `npm run deploy` (needs `npx wrangler login` with access to that account).
   Not connected to GitHub, so pushing does not deploy.
-- Current URL: https://pretty-nice-studio.daniel-ae9.workers.dev
+- Current URL: https://sabinastu.daniel-ae9.workers.dev (served with `noindex` until launch)
 - Rollback: `npx wrangler rollback`.
 
-## Domain cutover status (not done yet)
+## Launch checklist (not done yet)
 
-`prettynicestudio.com` still runs the old Gatsby site on **Netlify** (DNS on Netlify / NS1,
-registrar OVH). Remaining steps, each needing the owner's confirmation:
-1. Add the domain to Cloudflare and copy all DNS records first. **Email is Zoho**: MX
-   `mx.zoho.com` (10), `mx2.zoho.com` (20), `mx3.zoho.com` (50); TXT
-   `v=spf1 include:zoho.com ~all`; TXT `zoho-verification=zb15414291.zmverify.zoho.com`;
-   TXT `zmail._domainkey` (DKIM). Losing these breaks the studio's email.
-2. Switch nameservers at OVH (disable DNSSEC first if on).
-3. Attach `www.prettynicestudio.com` as a custom domain of the Worker. Add a root -> www
-   redirect rule (dashboard: Rules -> Redirect Rules template).
-4. Enable Web Analytics (or set `PUBLIC_CF_BEACON_TOKEN`).
-5. Keep Netlify as rollback for a while, then merge `pretty-nice-studio-astro` -> `master` and delete the Netlify site.
+Still Pretty Nice Studio's, to replace before launch:
+- **Content:** sessions (`src/content/sessions/*.md`, photos in `src/assets/sessions/`,
+  `SESSION_ORDER` in `src/lib/content.ts`), `src/content/pages/about.md`, the making-of and
+  cookie policy pages (`src/app/pages/`), and the old session redirects in `public/_redirects`.
+- **Branding:** `TITLE`, `DESCRIPTION`, `og:site_name` in `src/layouts/Base.astro`; the
+  "Fashion & beauty retouch" side text in `src/app/components/Layout.jsx`; the logo
+  (`src/app/img/svg/`); email in `Footer.jsx` and `ContactPage.jsx`; social links in
+  `Icons.jsx`; photo alt text in `ScrollablePosts.jsx`; favicons and og images in `public/img/`.
+
+At launch (outward-facing steps need the owner's confirmation):
+1. Add the domain to Cloudflare (copy any existing DNS records, especially email, first) and
+   attach it as a custom domain of the `sabinastu` Worker. Set `site` in `astro.config.mjs` to it.
+2. Allow indexing: remove `X-Robots-Tag: noindex` from `public/_headers`, and in
+   `public/robots.txt` replace `Disallow: /` with `Allow: /` plus `Sitemap: <site>/sitemap-index.xml`.
+3. Enable Web Analytics for the domain (or set `PUBLIC_CF_BEACON_TOKEN`).
 
 ## Architecture
 
@@ -147,7 +154,7 @@ registrar OVH). Remaining steps, each needing the owner's confirmation:
 
 ## Verifying visual changes
 
-The old site at https://www.prettynicestudio.com (until cutover) is the reference.
-Compare in a browser at desktop (1440x900), tablet (1024x768) and phone (390x844) sizes,
-including navigating between pages (transitions), not only direct loads. Photo positions
-and sizes on every page matched the old site exactly at the time of the port; keep it so.
+Check in a browser at desktop (1440x900), tablet (1024x768) and phone (390x844) sizes,
+including navigating between pages (transitions), not only direct loads. Design changes
+are fine here; for behavior you didn't mean to change, the Pretty Nice Studio branch
+(`pretty-nice-studio-astro`) is the reference.

@@ -1,10 +1,12 @@
-# Pretty Nice Studio
+# Sabina's photography portfolio
 
-Website for [prettynicestudio.com](https://www.prettynicestudio.com): an [Astro](https://astro.build)
-static site, hosted on Cloudflare (Workers static assets).
+Sabina's photography portfolio: an [Astro](https://astro.build) static site, hosted on
+Cloudflare (Workers static assets). Not launched yet; preview at
+https://sabinastu.daniel-ae9.workers.dev.
 
-This branch, `pretty-nice-studio-astro`, is Pretty Nice Studio. The same code also runs a second
-site on the `sabinastu-astro` branch.
+This branch, `sabinastu-astro`, is the portfolio. It started as a copy of the Pretty Nice Studio
+site (branch `pretty-nice-studio-astro`) and still has its content and branding; the launch
+checklist in [CLAUDE.md](CLAUDE.md) lists what to replace.
 
 ## This repo hosts two sites (one branch each)
 
@@ -78,7 +80,7 @@ choosing row layouts, previewing, publishing, and what build errors mean.
 
 ## Deploy
 
-`npm run deploy` builds and deploys with Wrangler to the `pretty-nice-studio` Worker
-(`wrangler.jsonc`): https://pretty-nice-studio.daniel-ae9.workers.dev, and
-https://www.prettynicestudio.com after the domain cutover. Set
+`npm run deploy` builds and deploys with Wrangler to the `sabinastu` Worker (`wrangler.jsonc`):
+https://sabinastu.daniel-ae9.workers.dev. Until launch it is served with `noindex`
+(`public/_headers`, `public/robots.txt`). Set
 `PUBLIC_CF_BEACON_TOKEN` at build time to enable Cloudflare Web Analytics.

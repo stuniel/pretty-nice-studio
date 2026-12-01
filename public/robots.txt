@@ -1,3 +1,4 @@
+# Not indexed until launch: the content is still a copy of Pretty Nice Studio.
+# At launch, replace with Allow: / and Sitemap: <site>/sitemap-index.xml.
 User-agent: *
-Allow: /
-Sitemap: https://www.prettynicestudio.com/sitemap-index.xml
+Disallow: /

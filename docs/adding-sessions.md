@@ -69,8 +69,6 @@ info:                        # credits on the home page, in this order
     name: 'Someone Else'
   - role: 'Make Up'
     name: 'Another Person'
-  - role: 'Retouch'
-    name: 'Pretty Nice Studio'
 cover: JD_0101               # photo for the home page slider
 views:                       # rows of the session page, top to bottom
   - type: 3
@@ -184,17 +182,16 @@ Tips:
    (see below). The first build after adding photos takes a few minutes while it
    creates the image versions; later builds reuse them.
 3. **Commit and open a pull request** with the photos and the `.md` file.
-4. **Publish** after the pull request is merged into `pretty-nice-studio-astro` (the
-   Pretty Nice Studio branch; this repo also holds another site, see the README):
+4. **Publish** after the pull request is merged into `sabinastu-astro` (the portfolio branch;
+   this repo also holds another site, see the README):
 
    ```sh
-   git checkout pretty-nice-studio-astro && git pull
+   git checkout sabinastu-astro && git pull
    npm run deploy
    ```
 
    This builds the site and uploads it to Cloudflare. It's live within a minute. Check
-   <https://pretty-nice-studio.daniel-ae9.workers.dev> (<https://www.prettynicestudio.com>
-   once the domain has moved to Cloudflare).
+   <https://sabinastu.daniel-ae9.workers.dev>.
 
 To undo a bad publish, run `npx wrangler rollback`. It restores the previous version.
 

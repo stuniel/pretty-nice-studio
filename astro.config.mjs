@@ -10,7 +10,8 @@ const tunnel = process.env.DEV_TUNNEL === '1'
 const tunnelHosts = ['.trycloudflare.com', process.env.DEV_TUNNEL_HOSTNAME].filter(Boolean)
 
 export default defineConfig({
-  site: 'https://www.prettynicestudio.com',
+  // Change to the custom domain once it's attached to the Worker (see CLAUDE.md).
+  site: 'https://sabinastu.daniel-ae9.workers.dev',
   trailingSlash: 'always',
   // Prefetch visible links (pages are tiny) so a click or tap swaps immediately, like Gatsby did;
   // the page transitions only start once the new page has been swapped in.

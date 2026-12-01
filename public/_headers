@@ -1,6 +1,9 @@
+# X-Robots-Tag: noindex until launch (the content is still a copy of Pretty Nice Studio).
+# Remove it at launch, together with the Disallow in robots.txt.
 /*
   Strict-Transport-Security: max-age=31536000
   X-Frame-Options: DENY
+  X-Robots-Tag: noindex
 
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
