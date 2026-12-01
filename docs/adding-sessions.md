@@ -184,15 +184,17 @@ Tips:
    (see below). The first build after adding photos takes a few minutes while it
    creates the image versions; later builds reuse them.
 3. **Commit and open a pull request** with the photos and the `.md` file.
-4. **Publish** after the pull request is merged into `master`:
+4. **Publish** after the pull request is merged into `pretty-nice-studio-astro` (the
+   Pretty Nice Studio branch; this repo also holds another site, see the README):
 
    ```sh
-   git checkout master && git pull
+   git checkout pretty-nice-studio-astro && git pull
    npm run deploy
    ```
 
    This builds the site and uploads it to Cloudflare. It's live within a minute. Check
-   <https://www.prettynicestudio.com>.
+   <https://pretty-nice-studio.daniel-ae9.workers.dev> (<https://www.prettynicestudio.com>
+   once the domain has moved to Cloudflare).
 
 To undo a bad publish, run `npx wrangler rollback`. It restores the previous version.
 

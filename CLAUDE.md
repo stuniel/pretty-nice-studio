@@ -4,6 +4,27 @@ Website for Pretty Nice Studio (fashion & beauty retouching): https://www.pretty
 Astro static site wrapping a React app that was ported from a 2019 Gatsby 2 site. The goal
 of the port was to look and animate **identically** to the old site; keep it that way.
 
+**This branch is Pretty Nice Studio** (`pretty-nice-studio-astro`).
+
+## This repo hosts two sites (one branch each)
+
+| Branch | Site | Cloudflare Worker | Production URL |
+|---|---|---|---|
+| `pretty-nice-studio-astro` | Pretty Nice Studio (retouching studio) | `pretty-nice-studio` | https://pretty-nice-studio.daniel-ae9.workers.dev (www.prettynicestudio.com after the domain cutover) |
+| `sabinastu-astro` | Sabina's photography portfolio | `sabinastu` | https://sabinastu.daniel-ae9.workers.dev (no custom domain yet) |
+
+- **The checked-out branch decides which site you are working on and deploying.** Check
+  `git branch --show-current` before changing anything, and commit to the branch of the site
+  being changed. `npm run deploy` deploys to the Worker named in that branch's `wrangler.jsonc`,
+  so it can't publish one site over the other.
+- **Never merge one branch into the other.** They share the code but have different content,
+  branding and config. To share a fix to the code (`src/app/`, `src/lib/`, `src/layouts/`,
+  `scripts/`, config), commit it on its own, without content changes, and `git cherry-pick` it
+  onto the other branch.
+- `master` is still the old Gatsby version of Pretty Nice Studio (live on Netlify until the cutover).
+- To work on both at once, give the second branch its own folder:
+  `git worktree add ../sabinastu sabinastu-astro` (then `npm install` there).
+
 ## Preview links: always via the tunnel
 
 The user works on this machine remotely (over SSH), so `localhost` links are useless to them.
@@ -56,15 +77,15 @@ There are no tests or linter in CI. Verify changes by building and checking page
 ## Git
 
 - Remote: `origin` = `git@github.com:stuniel/pretty-nice-studio.git`.
-- `master` is still the old Gatsby site. The Astro port is on **`astro-port`**. Work there (or on
-  branches off it) until it is merged into `master` after the domain cutover.
+- Pretty Nice Studio work goes on **`pretty-nice-studio-astro`** (or branches off it). It replaces
+  `master` (the old Gatsby site) after the domain cutover. See the two-sites section above.
 - Commit messages: short imperative subject, explanatory body.
 
 ## Deploy
 
 - Hosting: **Cloudflare Workers static assets** (not Pages), config in `wrangler.jsonc`.
   Account: "Daniel@launchable.studio's Account" (`eae9109b7b4a4c1ec716bfd107501e77`).
-- Deploys are manual: `npm run deploy` (needs `npx wrangler login` with access to that account).
+- Worker: `pretty-nice-studio`. Deploys are manual: `npm run deploy` (needs `npx wrangler login` with access to that account).
   Not connected to GitHub, so pushing does not deploy.
 - Current URL: https://pretty-nice-studio.daniel-ae9.workers.dev
 - Rollback: `npx wrangler rollback`.
@@ -81,7 +102,7 @@ registrar OVH). Remaining steps, each needing the owner's confirmation:
 3. Attach `www.prettynicestudio.com` as a custom domain of the Worker. Add a root -> www
    redirect rule (dashboard: Rules -> Redirect Rules template).
 4. Enable Web Analytics (or set `PUBLIC_CF_BEACON_TOKEN`).
-5. Keep Netlify as rollback for a while, then merge `astro-port` -> `master` and delete the Netlify site.
+5. Keep Netlify as rollback for a while, then merge `pretty-nice-studio-astro` -> `master` and delete the Netlify site.
 
 ## Architecture
 

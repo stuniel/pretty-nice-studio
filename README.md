@@ -3,6 +3,29 @@
 Website for [prettynicestudio.com](https://www.prettynicestudio.com): an [Astro](https://astro.build)
 static site, hosted on Cloudflare (Workers static assets).
 
+This branch, `pretty-nice-studio-astro`, is Pretty Nice Studio. The same code also runs a second
+site on the `sabinastu-astro` branch.
+
+## This repo hosts two sites (one branch each)
+
+| Branch | Site | Cloudflare Worker | Production URL |
+|---|---|---|---|
+| `pretty-nice-studio-astro` | Pretty Nice Studio (retouching studio) | `pretty-nice-studio` | https://pretty-nice-studio.daniel-ae9.workers.dev (www.prettynicestudio.com after the domain cutover) |
+| `sabinastu-astro` | Sabina's photography portfolio | `sabinastu` | https://sabinastu.daniel-ae9.workers.dev (no custom domain yet) |
+
+- **The checked-out branch decides which site you are working on and deploying.** Check
+  `git branch --show-current` before changing anything, and commit to the branch of the site
+  being changed. `npm run deploy` deploys to the Worker named in that branch's `wrangler.jsonc`,
+  so it can't publish one site over the other.
+- **Never merge one branch into the other.** They share the code but have different content,
+  branding and config. To share a fix to the code (`src/app/`, `src/lib/`, `src/layouts/`,
+  `scripts/`, config), commit it on its own, without content changes, and `git cherry-pick` it
+  onto the other branch.
+- `master` is still the old Gatsby version of Pretty Nice Studio (live on Netlify until the cutover).
+- To work on both at once, give the second branch its own folder:
+  `git worktree add ../sabinastu sabinastu-astro` (then `npm install` there).
+
+
 ## Develop
 
 Requires Node 22 (see `.nvmrc`).
@@ -55,5 +78,7 @@ choosing row layouts, previewing, publishing, and what build errors mean.
 
 ## Deploy
 
-`npm run deploy` builds and deploys with Wrangler (`wrangler.jsonc`). Set
+`npm run deploy` builds and deploys with Wrangler to the `pretty-nice-studio` Worker
+(`wrangler.jsonc`): https://pretty-nice-studio.daniel-ae9.workers.dev, and
+https://www.prettynicestudio.com after the domain cutover. Set
 `PUBLIC_CF_BEACON_TOKEN` at build time to enable Cloudflare Web Analytics.
