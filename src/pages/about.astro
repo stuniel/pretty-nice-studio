@@ -7,7 +7,7 @@ const { entry, html } = await getPage('about')
 
 const data = {
   markdownRemark: { html, frontmatter: entry.data },
-  images: await photos(path => path === 'Megan_Davies/Phoeby-317.jpg'),
+  images: await photos([entry.data.photo]),
 }
 ---
 <Base route="about" data={data} />

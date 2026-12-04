@@ -1,6 +1,5 @@
 # Old URLs. Netlify matched URLs case-insensitively; Cloudflare does not.
 /sitemap.xml /sitemap-index.xml 301
-/admin/* / 301
 /sessions/Megan_Davies/ /sessions/megan_davies/ 301
 /sessions/Megan_Davies /sessions/megan_davies/ 301
 /sessions/Alessandra_Wysocka/ /sessions/alessandra_wysocka/ 301

@@ -1,0 +1,137 @@
+# The site editor at /admin/ (Sveltia CMS: https://sveltiacms.app/docs).
+# Saving in the editor commits to this site's branch on GitHub, which deploys the site.
+# Per-site file: `backend.branch`, `site_url` and the R2 bucket below differ between the site
+# branches (see CLAUDE.md). The fields mirror the schema in src/content.config.ts.
+
+backend:
+  name: github
+  repo: stuniel/pretty-nice-studio
+  branch: pretty-nice-studio-astro
+  # Sign-in helper (Cloudflare Worker sveltia-cms-auth + GitHub App "Pretty Nice sites editor").
+  base_url: https://sveltia-cms-auth.daniel-ae9.workers.dev
+  commit_messages:
+    create: 'Add session {{slug}} (site editor)'
+    update: 'Update {{collection}} {{slug}} (site editor)'
+    delete: 'Delete session {{slug}} (site editor)'
+    uploadMedia: 'Upload {{path}} (site editor)'
+    deleteMedia: 'Delete {{path}} (site editor)'
+
+site_url: https://pretty-nice-studio.daniel-ae9.workers.dev
+
+# Unused: every photo field uploads to R2 below. Required by the CMS.
+media_folder: public/uploads
+
+media_libraries:
+  all:
+    slugify_filename: true
+    # Uploads are resized in the browser first: camera originals would be slow to upload, and
+    # the bucket is public. The site's largest photo is 1728 px wide.
+    transformations:
+      raster_image:
+        format: webp
+        quality: 90
+        width: 2560
+        height: 2560
+  # The secret access key is not stored here: the editor asks for it once per browser.
+  cloudflare_r2:
+    access_key_id: R2_ACCESS_KEY_ID
+    bucket: pretty-nice-studio-photos
+    account_id: eae9109b7b4a4c1ec716bfd107501e77
+    public_url: https://pub-20f91efd8dfa42779f43b607cb44a0a3.r2.dev
+    prefix: uploads/
+    default: true
+
+collections:
+  - name: sessions
+    label: Sessions
+    label_singular: Session
+    folder: src/content/sessions
+    extension: md
+    format: frontmatter
+    create: true
+    delete: true
+    # The file is named after the session's URL name.
+    slug: '{{fields.session}}'
+    identifier_field: title
+    summary: '{{position}}. {{title}}'
+    sortable_fields: [position, title]
+    fields:
+      - name: title
+        label: Name
+        widget: string
+      - name: session
+        label: URL name
+        widget: string
+        pattern: ['^[A-Za-z0-9_-]+$', 'Use only letters, digits, _ and - (no spaces)']
+        hint: >-
+          The page address becomes /sessions/<this, lowercased>/, e.g. Jane_Doe. Don't change it
+          once the session is published: old links would break.
+      - name: position
+        label: Position
+        widget: number
+        value_type: int
+        hint: Place on the home page slider and in the next/prev order (1 = first).
+      - name: info
+        label: Credits
+        label_singular: Credit
+        widget: list
+        summary: '{{role}}: {{name}}'
+        fields:
+          - { name: role, label: Role, widget: string, hint: 'e.g. Photographer, Model, Make Up' }
+          - { name: name, label: Name, widget: string }
+      - name: cover
+        label: Cover photo
+        widget: image
+        hint: Shown for this session on the home page.
+      - name: photos
+        label: Photos
+        widget: image
+        multiple: true
+        required: false
+        hint: >-
+          Add them in display order. They are arranged in rows automatically, unless you add
+          rows below. Photos look best at 4:5 portrait (e.g. 1728 × 2160).
+      - name: views
+        label: Rows (optional, replaces the automatic arrangement)
+        label_singular: Row
+        widget: list
+        required: false
+        summary: '{{type}}'
+        fields:
+          - name: type
+            label: Layout
+            widget: select
+            options:
+              - { label: 'One photo, large, centered', value: single-center }
+              - { label: 'One photo, big, on the left', value: single-left }
+              - { label: 'One photo, big, on the right', value: single-right }
+              - { label: 'Two photos side by side', value: pair }
+              - { label: 'Two photos, first higher', value: pair-first-high }
+              - { label: 'Two photos, second higher', value: pair-second-high }
+              - { label: 'One big and one smaller photo', value: big-and-small }
+          - name: first
+            label: First photo
+            widget: image
+            required: false
+            hint: One-photo layouts use only this one.
+          - name: second
+            label: Second photo
+            widget: image
+            required: false
+
+  - name: pages
+    label: Pages
+    files:
+      - name: about
+        label: About
+        file: src/content/pages/about.md
+        fields:
+          - { name: title, label: Title, widget: hidden }
+          - { name: photo, label: Photo, widget: image }
+          - { name: body, label: Text, widget: markdown }
+      - name: contact
+        label: Contact
+        file: src/content/pages/contact.md
+        fields:
+          - { name: title, label: Title, widget: hidden }
+          - { name: photo, label: Photo, widget: image }
