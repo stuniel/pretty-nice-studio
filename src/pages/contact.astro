@@ -1,7 +1,10 @@
 ---
 import Base from '../layouts/Base.astro'
+import { getPage } from '../lib/content'
 import { photos } from '../lib/images'
 
-const data = { images: await photos(path => path === 'Megan_Davies/Phoeby-193.jpg') }
+const { entry } = await getPage('contact')
+
+const data = { images: await photos([entry.data.photo]) }
 ---
 <Base route="contact" data={data} />

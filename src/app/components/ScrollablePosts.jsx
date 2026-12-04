@@ -612,7 +612,7 @@ class ScrollablePosts extends React.Component {
       .map(image => image.photo)
 
     return find(filteredPhotos, photo =>
-      photo.relativePath.includes(photoName) // TODO: Fix this: str.split('\\').pop().split('/').pop();
+      photo.relativePath === photoName
     ).childImageSharp.fluid
   }
 

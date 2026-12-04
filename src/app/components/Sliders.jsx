@@ -146,7 +146,7 @@ class Sliders extends React.Component {
                 {posts.map(({ node: post }, index) => {
                   const isCurrentSlide = posts.length - 1 - index === currentSlideIndex
                   const { photo } = find(images.photos, image =>
-                    image.photo.relativePath.includes(post.frontmatter.cover))
+                    image.photo.relativePath === post.frontmatter.cover)
 
                   return (
                     <SlidePrimary
@@ -210,7 +210,7 @@ class Sliders extends React.Component {
             >
               {posts.map(({ node: post }, index) => {
                 const { photo } = find(images.photos, image =>
-                  image.photo.relativePath.includes(post.frontmatter.cover))
+                  image.photo.relativePath === post.frontmatter.cover)
 
                 return (
                   <SlideSecondary

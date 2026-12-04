@@ -3,9 +3,11 @@ import Base from '../layouts/Base.astro'
 import { getHomeEdges } from '../lib/content'
 import { photos } from '../lib/images'
 
+const edges = await getHomeEdges()
+
 const data = {
-  allMarkdownRemark: { edges: await getHomeEdges() },
-  images: await photos(),
+  allMarkdownRemark: { edges },
+  images: await photos(edges.map(({ node }) => node.frontmatter.cover)),
 }
 ---
 <Base route="home" data={data} />

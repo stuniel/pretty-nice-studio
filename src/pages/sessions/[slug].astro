@@ -16,7 +16,7 @@ const { session, prev, next } = Astro.props
 
 const data = {
   markdownRemark: { html: '', frontmatter: session },
-  images: await photos(path => path.startsWith(`${ session.session }/`)),
+  images: await photos(session.views.flatMap(({ first, second }) => [first, second])),
 }
 ---
 <Base route="session" data={data} pageContext={{ prev, next }} />
