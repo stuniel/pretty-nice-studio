@@ -23,6 +23,10 @@ Unlike Pretty Nice Studio, this site may change its design freely.
   branding and config. To share a fix to the code (`src/app/`, `src/lib/`, `src/layouts/`,
   `scripts/`, config), commit it on its own, without content changes, and `git cherry-pick` it
   onto the other branch.
+- **Per-site files** (different on each branch): `site.config.mjs` (site URL, photo bucket URL),
+  `wrangler.jsonc` (Worker name), `public/admin/config.yml` (editor: branch, bucket), `public/robots.txt`,
+  `public/_headers`, `public/_redirects`, the content (`src/content/`), and the docs' site-specific
+  parts. Everything else is shared code.
 - `master` is still the old Gatsby version of Pretty Nice Studio (live on Netlify until the cutover).
 - To work on both at once, give the second branch its own folder:
   `git worktree add ../sabinastu sabinastu-astro` (then `npm install` there).
@@ -61,16 +65,17 @@ Notes:
   but works on 18). Don't remove it.
 - No `.env` is required. Optional build-time variable: `PUBLIC_CF_BEACON_TOKEN`
   (Cloudflare Web Analytics token; without it the beacon is just omitted).
+- Photos are downloaded from R2 during `dev` and `build`, so both need internet access.
 
 ## Commands
 
 ```sh
 npm run dev       # dev server + Cloudflare quick tunnel (scripts/dev-tunnel.mjs); prints a PUBLIC URL
 npm run dev:local # dev server only, http://localhost:4321
-npm run build     # -> dist/ (first build ~3 min: AVIF encoding; cached afterwards)
+npm run build     # -> dist/ (first build ~4 min: downloads photos, AVIF encoding; cached afterwards)
 npm run preview   # serve dist/
 npx wrangler dev  # serve dist/ like production (_redirects, _headers, 404) - use for checks
-npm run deploy    # build + wrangler deploy to Cloudflare
+npm run deploy    # build + deploy by hand (normally pushing deploys; see Deploy)
 ```
 
 `npm run dev:local` run by an agent is detached into the background by Astro (`npx astro dev stop`
@@ -90,17 +95,45 @@ There are no tests or linter in CI. Verify changes by building and checking page
 
 - Hosting: **Cloudflare Workers static assets** (not Pages), config in `wrangler.jsonc`.
   Account: "Daniel@launchable.studio's Account" (`eae9109b7b4a4c1ec716bfd107501e77`).
-- Worker: `sabinastu`. Deploys are manual: `npm run deploy` (needs `npx wrangler login` with access to that account).
-  Not connected to GitHub, so pushing does not deploy.
+- Worker: `sabinastu`. **Pushing to `sabinastu-astro` deploys it**, including saves from the
+  editor (Cloudflare Workers Builds: dashboard -> Workers -> the Worker -> Settings -> Builds).
+  Other branches get a preview version, linked from the pull request. The build and deploy
+  commands are `scripts/cf-build.mjs` (see its header); it skips the other site's branches.
+- Build logs: dashboard -> Workers -> `sabinastu` -> Deployments, or the Cloudflare check on the
+  GitHub commit. A build takes a few minutes, longer when many new photos were added.
+- By hand (fallback): `npm run deploy` (needs `npx wrangler login` with access to that account).
 - Current URL: https://sabinastu.daniel-ae9.workers.dev (served with `noindex` until launch)
-- Rollback: `npx wrangler rollback`.
+- Rollback: `npx wrangler rollback`, or revert the commit and push.
+
+## Photos and the editor
+
+- **Photos** (originals) live in the R2 bucket `sabinastu-photos`; its public r2.dev URL is
+  `PHOTOS_URL` in `site.config.mjs`. Content refers to a photo by its URL (what the editor
+  writes) or its key in the bucket. The build downloads and encodes them (`src/lib/images.ts`);
+  visitors only get the built files. The copied Pretty Nice Studio photos are under
+  `sessions/<Session>/`, editor uploads under `uploads/`.
+  Upload by hand: `npx wrangler r2 object put sabinastu-photos/<key> --file <path> --remote`.
+- **Editor**: `/admin/` on the site, [Sveltia CMS](https://sveltiacms.app/docs) (version pinned in
+  `public/admin/index.html`, config in `public/admin/config.yml`; keep its fields in sync with
+  `src/content.config.ts`). Saving commits to this site's branch, which deploys it.
+  - Sign-in: Worker `sveltia-cms-auth` (https://sveltia-cms-auth.daniel-ae9.workers.dev, deployed
+    from a clone of github.com/sveltia/sveltia-cms-auth, shared by both sites) and a GitHub App
+    installed on this repo only; its client ID and secret are secrets of that Worker. The Worker's
+    `ALLOWED_DOMAINS` var lists the sites' hostnames. Editors need a GitHub account with write
+    access to the repo.
+  - Uploads go from the browser straight to R2 with an R2 API token: its access key ID is in
+    `config.yml`, the secret is typed into the editor once per browser (the owner has it).
+    The bucket's CORS rules allow the site's origins and `http://localhost:4321`
+    (`npx wrangler r2 bucket cors list sabinastu-photos`).
+  - **A new domain for the site** must be added to the Worker's `ALLOWED_DOMAINS`, the bucket's
+    CORS rules, and `site_url` in `config.yml`.
 
 ## Launch checklist (not done yet)
 
 Still Pretty Nice Studio's, to replace before launch:
-- **Content:** sessions (`src/content/sessions/*.md`, photos in `src/assets/sessions/`,
-  `SESSION_ORDER` in `src/lib/content.ts`), `src/content/pages/about.md`, the making-of and
-  cookie policy pages (`src/app/pages/`), and the old session redirects in `public/_redirects`.
+- **Content:** the sessions and the About/Contact pages (easiest in the editor; the copied photos
+  in the bucket's `sessions/` folder can then be deleted), the making-of and cookie policy pages
+  (`src/app/pages/`), and the old session redirects in `public/_redirects`.
 - **Branding:** `TITLE`, `DESCRIPTION`, `og:site_name` in `src/layouts/Base.astro`; the
   "Fashion & beauty retouch" side text in `src/app/components/Layout.jsx`; the logo
   (`src/app/img/svg/`); email in `Footer.jsx` and `ContactPage.jsx`; social links in
@@ -108,7 +141,8 @@ Still Pretty Nice Studio's, to replace before launch:
 
 At launch (outward-facing steps need the owner's confirmation):
 1. Add the domain to Cloudflare (copy any existing DNS records, especially email, first) and
-   attach it as a custom domain of the `sabinastu` Worker. Set `site` in `astro.config.mjs` to it.
+   attach it as a custom domain of the `sabinastu` Worker. Set `SITE_URL` in `site.config.mjs` to it,
+   and add it for the editor (see "A new domain for the site" above).
 2. Allow indexing: remove `X-Robots-Tag: noindex` from `public/_headers`, and in
    `public/robots.txt` replace `Disallow: /` with `Allow: /` plus `Sitemap: <site>/sitemap-index.xml`.
 3. Enable Web Analytics for the domain (or set `PUBLIC_CF_BEACON_TOKEN`).
@@ -125,8 +159,9 @@ At launch (outward-facing steps need the owner's confirmation):
   (`allMarkdownRemark.edges`, `images.photos[].photo.childImageSharp.fluid`, ...), via
   `src/lib/content.ts` and `src/lib/images.ts`. The React pages consume those unchanged.
 - `src/app/compat/` replaces Gatsby APIs: `Link`, `navigate`, `Img` (gatsby-image lookalike).
-- Content: `src/content/sessions/*.md` (schema in `src/content.config.ts`),
-  photos in `src/assets/sessions/<Session>/`. How to add sessions: `docs/adding-sessions.md`.
+- Content: `src/content/sessions/*.md` and `src/content/pages/*.md` (schema in
+  `src/content.config.ts`), photos in R2 (see above). Row layouts: `src/lib/layouts.ts`.
+  How to add sessions: `docs/adding-sessions.md`.
 - `public/`: favicons/og images, `robots.txt`, `_redirects` (old mixed-case session URLs ->
   lowercase, trailing slashes as 301s), `_headers` (HSTS, X-Frame-Options).
 
@@ -144,11 +179,13 @@ At launch (outward-facing steps need the owner's confirmation):
   `style[data-styled]` into the new `<head>` on `astro:before-swap`, and `App.jsx` uses
   `disableCSSOMInjection`. Don't remove either.
 - Global CSS targets `div#___gatsby`; `Base.astro` keeps that wrapper. Don't rename it.
-- Session URLs are lowercase (`/sessions/megan_davies/`). Prev/next order is `SESSION_ORDER`
-  in `src/lib/content.ts` (matches the old site, not `position`).
-- Photos are matched by "path contains name" (inherited behavior). `checkPhotoReferences`
-  in `src/lib/content.ts` fails the build on unknown or ambiguous names. Covers must be
-  unique across all sessions.
+- Session URLs are lowercase (`/sessions/megan_davies/`). `position` orders both the home
+  slider and the next/prev links.
+- Photo references are exact: the React app finds a photo by the reference string as written in
+  the content (`relativePath` in the data). A photo that can't be downloaded fails the build.
+- Row layouts have names in the content (`src/lib/layouts.ts`); the React app gets the old
+  numbers. Without `views`, rows are generated from `photos`. In a one-photo row the slot
+  (`first`/`second`) only changes the entrance timing; `toViews` keeps existing sessions as written.
 - Image quality settings (`QUALITY` in `src/lib/images.ts`) were tuned so output is sharper
   than the old site (PSNR vs source) at 2-5x smaller files. Re-check fidelity if changing them.
 

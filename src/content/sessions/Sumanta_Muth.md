@@ -1,8 +1,6 @@
 ---
-templateKey: session
 title: Sumanta Muth
 session: Sumanta_Muth
-date: 2019-01-17T15:04:10.000Z
 position: 6
 info:
   - role: 'Photographer'
@@ -15,21 +13,13 @@ info:
     name: 'Jacqueline Holden'
   - role: 'Retouch'
     name: 'Pretty Nice Studio'
-cover: Puma_Test_080118_0427
+cover: https://pub-67ffca6aaf134dc4941d2063773aca70.r2.dev/sessions/Sumanta_Muth/Puma_Test_080118_0427.jpg
 views:
-  - type: 12
-    first: Puma_Test_080118_0427
-    second: null
-    description: null
-  - type: 2
-    first: Puma_Test_080118_0234
-    second: Puma_Test_080118_0227
-    description: null
-  - type: 13
-    first: null
-    second: Puma_Test_080118_0257
-    description: null
-tags:
-  - beauty
-  - retouch
+  - type: single-left
+    first: https://pub-67ffca6aaf134dc4941d2063773aca70.r2.dev/sessions/Sumanta_Muth/Puma_Test_080118_0427.jpg
+  - type: pair-second-high
+    first: https://pub-67ffca6aaf134dc4941d2063773aca70.r2.dev/sessions/Sumanta_Muth/Puma_Test_080118_0234.jpg
+    second: https://pub-67ffca6aaf134dc4941d2063773aca70.r2.dev/sessions/Sumanta_Muth/Puma_Test_080118_0227.jpg
+  - type: single-right
+    second: https://pub-67ffca6aaf134dc4941d2063773aca70.r2.dev/sessions/Sumanta_Muth/Puma_Test_080118_0257.jpg
 ---

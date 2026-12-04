@@ -6,7 +6,7 @@
 backend:
   name: github
   repo: stuniel/pretty-nice-studio
-  branch: pretty-nice-studio-astro
+  branch: sabinastu-astro
   # Sign-in helper (Cloudflare Worker sveltia-cms-auth + GitHub App "Pretty Nice sites editor").
   base_url: https://sveltia-cms-auth.daniel-ae9.workers.dev
   commit_messages:
@@ -16,7 +16,7 @@ backend:
     uploadMedia: 'Upload {{path}} (site editor)'
     deleteMedia: 'Delete {{path}} (site editor)'
 
-site_url: https://pretty-nice-studio.daniel-ae9.workers.dev
+site_url: https://sabinastu.daniel-ae9.workers.dev
 
 # Unused: every photo field uploads to R2 below. Required by the CMS.
 media_folder: public/uploads
@@ -35,9 +35,9 @@ media_libraries:
   # The secret access key is not stored here: the editor asks for it once per browser.
   cloudflare_r2:
     access_key_id: R2_ACCESS_KEY_ID
-    bucket: pretty-nice-studio-photos
+    bucket: sabinastu-photos
     account_id: eae9109b7b4a4c1ec716bfd107501e77
-    public_url: https://pub-20f91efd8dfa42779f43b607cb44a0a3.r2.dev
+    public_url: https://pub-67ffca6aaf134dc4941d2063773aca70.r2.dev
     prefix: uploads/
     default: true
 

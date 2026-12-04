@@ -1,8 +1,6 @@
 ---
-templateKey: session
 title: Megan Davies
 session: Megan_Davies
-date: 2019-01-15T15:04:10.000Z
 position: 1
 info:
   - role: 'Photographer'
@@ -13,33 +11,20 @@ info:
     name: 'Bea Elizabeth'
   - role: 'Retouch'
     name: 'Pretty Nice Studio'
-cover: Phoeby-222
+cover: https://pub-67ffca6aaf134dc4941d2063773aca70.r2.dev/sessions/Megan_Davies/Phoeby-222.jpg
 views:
-  - type: 3
-    first: Phoeby-317
-    second: null
-    description: null
-  - type: 2
-    first: Phoeby-348
-    second: Phoeby-123
-    description: null
-  - type: 13
-    first: null
-    second: Phoeby-222
-    description: null
-  - type: 12
-    first: Phoeby-475
-    second: null
-    description: null
-  - type: 2
-    first: Phoeby-193
-    second: Phoeby-124
-    description: null
-  - type: 3
-    first: Phoeby-395
-    second: null
-    description: null
-tags:
-  - beauty
-  - retouch
+  - type: single-center
+    first: https://pub-67ffca6aaf134dc4941d2063773aca70.r2.dev/sessions/Megan_Davies/Phoeby-317.jpg
+  - type: pair-second-high
+    first: https://pub-67ffca6aaf134dc4941d2063773aca70.r2.dev/sessions/Megan_Davies/Phoeby-348.jpg
+    second: https://pub-67ffca6aaf134dc4941d2063773aca70.r2.dev/sessions/Megan_Davies/Phoeby-123.jpg
+  - type: single-right
+    second: https://pub-67ffca6aaf134dc4941d2063773aca70.r2.dev/sessions/Megan_Davies/Phoeby-222.jpg
+  - type: single-left
+    first: https://pub-67ffca6aaf134dc4941d2063773aca70.r2.dev/sessions/Megan_Davies/Phoeby-475.jpg
+  - type: pair-second-high
+    first: https://pub-67ffca6aaf134dc4941d2063773aca70.r2.dev/sessions/Megan_Davies/Phoeby-193.jpg
+    second: https://pub-67ffca6aaf134dc4941d2063773aca70.r2.dev/sessions/Megan_Davies/Phoeby-124.jpg
+  - type: single-center
+    first: https://pub-67ffca6aaf134dc4941d2063773aca70.r2.dev/sessions/Megan_Davies/Phoeby-395.jpg
 ---

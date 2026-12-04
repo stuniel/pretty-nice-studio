@@ -1,8 +1,6 @@
 ---
-templateKey: session
 title: Meaghan Wozniak
 session: Meaghan_Wozniak
-date: 2019-01-15T15:04:10.000Z
 position: 4
 info:
   - role: 'Photographer'
@@ -15,21 +13,14 @@ info:
     name: 'Silver Orchid Salon'
   - role: 'Retouch'
     name: 'Pretty Nice Studio'
-cover: _MG_3460
+cover: https://pub-67ffca6aaf134dc4941d2063773aca70.r2.dev/sessions/Meaghan_Wozniak/_MG_3460.jpg
 views:
-  - type: 1
-    first: _MG_3484
-    second: _MG_3503
-    description: null
-  - type: 3
-    first: _MG_3460
-    second: null
-    description: null
-  - type: 0
-    first: _MG_3496
-    second: _MG_3477
-    description: null
-tags:
-  - beauty
-  - retouch
+  - type: pair-first-high
+    first: https://pub-67ffca6aaf134dc4941d2063773aca70.r2.dev/sessions/Meaghan_Wozniak/_MG_3484.jpg
+    second: https://pub-67ffca6aaf134dc4941d2063773aca70.r2.dev/sessions/Meaghan_Wozniak/_MG_3503.jpg
+  - type: single-center
+    first: https://pub-67ffca6aaf134dc4941d2063773aca70.r2.dev/sessions/Meaghan_Wozniak/_MG_3460.jpg
+  - type: pair
+    first: https://pub-67ffca6aaf134dc4941d2063773aca70.r2.dev/sessions/Meaghan_Wozniak/_MG_3496.jpg
+    second: https://pub-67ffca6aaf134dc4941d2063773aca70.r2.dev/sessions/Meaghan_Wozniak/_MG_3477.jpg
 ---

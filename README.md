@@ -69,18 +69,23 @@ The tunnel uses its own empty `cloudflared` config, so tunnels from other projec
   navigations and the transitions in `src/app/components/Transition.jsx` run as before.
 - **Content** lives in `src/content/` (Markdown, schema in `src/content.config.ts`).
   `src/lib/content.ts` and `src/lib/images.ts` turn it into the data shapes the app expects.
-- **Photos** live in `src/assets/sessions/<Session>/`. Session frontmatter refers to them by
-  file name without extension. They are resized to AVIF/WebP/JPEG at build time.
+- **Photos** live in a Cloudflare R2 bucket (`PHOTOS_URL` in `site.config.mjs`); the content
+  refers to them by URL. The build downloads them and makes AVIF/WebP/JPEG versions.
+- **The editor** at `/admin/` ([Sveltia CMS](https://sveltiacms.app), config in
+  `public/admin/config.yml`) edits the content and uploads photos to R2; saving commits to GitHub.
 - **Static files** (favicons, og images, `robots.txt`, `_redirects`, `_headers`) are in `public/`.
 
 ## Adding a session
 
-See **[docs/adding-sessions.md](docs/adding-sessions.md)**: adding photos and a session file,
-choosing row layouts, previewing, publishing, and what build errors mean.
+Open the editor at **https://sabinastu.daniel-ae9.workers.dev/admin/**. See
+**[docs/adding-sessions.md](docs/adding-sessions.md)** for the editor, editing the files directly,
+row layouts, and what build errors mean.
 
 ## Deploy
 
-`npm run deploy` builds and deploys with Wrangler to the `sabinastu` Worker (`wrangler.jsonc`):
-https://sabinastu.daniel-ae9.workers.dev. Until launch it is served with `noindex`
+**Pushing to `sabinastu-astro` deploys the site** (Cloudflare Workers Builds, using
+`scripts/cf-build.mjs`), and so does saving in the editor. Pull requests get a preview link. The
+site is the `sabinastu` Worker (`wrangler.jsonc`): https://sabinastu.daniel-ae9.workers.dev.
+`npm run deploy` deploys by hand. Until launch it is served with `noindex`
 (`public/_headers`, `public/robots.txt`). Set
 `PUBLIC_CF_BEACON_TOKEN` at build time to enable Cloudflare Web Analytics.
