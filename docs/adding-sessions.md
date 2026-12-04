@@ -1,244 +1,144 @@
 # Adding and editing sessions
 
-How to add a new session (a photo shoot) to the website, change photos in an
-existing one, and publish the result. There is no admin panel: sessions are
-files in this repository, and the site is rebuilt from them.
+How to add a session (a photo shoot) to the website, change one, and publish it.
+
+**The site editor:** <https://pretty-nice-studio.daniel-ae9.workers.dev/admin/>
+(<https://www.prettynicestudio.com/admin/> once the domain has moved to Cloudflare).
+
+Saving in the editor publishes the site by itself, within a few minutes. Developers can also
+edit the files directly; see [editing the files](#editing-the-files-developers).
 
 - [Before you start](#before-you-start)
-- [Add a new session](#add-a-new-session)
-- [Choose the row layouts](#choose-the-row-layouts)
-- [Change an existing session](#change-an-existing-session)
-- [Preview and publish](#preview-and-publish)
-- [Rules and gotchas](#rules-and-gotchas)
-- [When the build fails](#when-the-build-fails)
+- [Add a session](#add-a-session)
+- [Arrange the rows yourself](#arrange-the-rows-yourself)
+- [Change or remove a session](#change-or-remove-a-session)
+- [About and Contact pages](#about-and-contact-pages)
+- [Editing the files (developers)](#editing-the-files-developers)
+- [When something goes wrong](#when-something-goes-wrong)
 
 ## Before you start
 
-You need:
+You need, once:
 
-- **Git access** to this repository.
-- **Node 22** (`.nvmrc` has the version; with nvm run `nvm use`).
-- **Dependencies installed**: run `npm install` once in the repository folder.
-- **To publish**: access to the Cloudflare account, and `npx wrangler login` run once.
+- **A GitHub account with access to the site's repository.** Ask Daniel to add you.
+- **The photo upload key** (an "R2 secret access key"). The editor asks for it the first time you
+  upload a photo in a browser, then remembers it. Ask Daniel for it, and keep it private.
 
-Work on a branch and open a pull request, so someone can look at the preview first.
+To sign in, open the editor and choose **Sign In with GitHub**.
 
-## Add a new session
+## Add a session
 
-A session is two things: a **folder of photos** and a **Markdown file** that
-describes it. Both are named after the session, `First_Last` with an underscore.
-In the steps below the session is `Jane_Doe`.
+1. Open **Sessions** and choose **New Session**.
+2. Fill in:
+   - **Name**: the session's name, e.g. `Jane Doe`.
+   - **URL name**: the page address, e.g. `Jane_Doe` gives `/sessions/jane_doe/`. Letters,
+     digits, `_` and `-` only. Don't change it after publishing, or old links break.
+   - **Position**: its place on the home page slider and in the next/previous order
+     (1 = first). If you put it in the middle, renumber the others so the numbers stay unique.
+   - **Credits**: one line per person, e.g. *Photographer: Jane Doe*, *Model: ...*.
+   - **Cover photo**: the photo shown for this session on the home page.
+   - **Photos**: upload the session's photos and drag them into display order.
+3. **Save.** The site is rebuilt and the new session is live within a few minutes (longer
+   when many new photos were added). Check the home page and `/sessions/jane_doe/`.
 
-### 1. Prepare the photos
+The photos are arranged in rows automatically, alternating large single photos and pairs. To
+choose the layout of each row, see the next section.
 
-- **Format:** JPEG, sRGB color profile.
-- **Size:** 1728 × 2160 pixels (4:5 portrait). Every current photo has this size and the
-  layouts assume it.
-- **Quality:** export at full quality. The build makes the smaller AVIF/WebP/JPEG versions
-  for the website itself, so don't compress them beforehand.
+**About the photos:**
 
-### 2. Add the photo folder
+- 4:5 portrait looks best, e.g. 1728 × 2160 px. Every current photo has that shape and the
+  layouts are designed around it.
+- Upload full-quality exports. The editor shrinks very large files (to at most 2560 px) before
+  uploading, and the site makes its own smaller versions.
+- The same photo can be the cover and appear in a row.
 
-```
-src/assets/sessions/Jane_Doe/
-  JD_0101.jpg
-  JD_0102.jpg
-  JD_0103.jpg
-  ...
-```
+## Arrange the rows yourself
 
-Photos are referred to by file name without `.jpg`, so give them distinct names. See
-[rules and gotchas](#rules-and-gotchas).
+In **Rows**, add one row per line of the session page, top to bottom. When there are rows,
+they replace the automatic arrangement (the **Photos** list is then not used).
 
-### 3. Create the session file
+Each row has a **Layout** and one or two photos:
 
-Create `src/content/sessions/Jane_Doe.md`. The easiest way is to copy an existing
-session file and edit it:
-
-```yaml
----
-templateKey: session
-title: Jane Doe              # the session's name (not shown on the site)
-session: Jane_Doe            # must match the photo folder name exactly
-date: 2026-10-08T12:00:00.000Z
-position: 7                  # place on the home page slider (1 = first)
-info:                        # credits on the home page, in this order
-  - role: 'Photographer'
-    name: 'Jane Doe'
-  - role: 'Model'
-    name: 'Someone Else'
-  - role: 'Make Up'
-    name: 'Another Person'
-  - role: 'Retouch'
-    name: 'Pretty Nice Studio'
-cover: JD_0101               # photo for the home page slider
-views:                       # rows of the session page, top to bottom
-  - type: 3
-    first: JD_0102
-    second: null
-    description: null
-  - type: 2
-    first: JD_0103
-    second: JD_0104
-    description: null
-  - type: 13
-    first: null
-    second: JD_0105
-    description: null
-tags:
-  - beauty
-  - retouch
----
-```
-
-Field by field:
-
-| Field | What it does |
-|---|---|
-| `title` | The session's name. Not shown on the site; the credits come from `info`. |
-| `session` | Must be exactly the photo folder name. The page URL is this, lowercased: `/sessions/jane_doe/`. |
-| `date` | When it was added. Not shown on the site. |
-| `position` | Order on the home page slider. If you insert a session in the middle, renumber the others so the numbers stay unique. |
-| `info` | The credits list. `role` can be any text (`Agency`, `Hair`, `Stylist`, ...). |
-| `cover` | The photo shown for this session on the home page. |
-| `views` | The rows of photos on the session page. See [choose the row layouts](#choose-the-row-layouts). |
-| `tags` | Not shown on the site. Keep `beauty` / `retouch`. |
-
-### 4. Add it to the next/previous order
-
-At the end of a session page there are "next project" / "prev project" links. Their
-order is the `SESSION_ORDER` list in `src/lib/content.ts`. Add `'Jane_Doe'` where it
-should go:
-
-```ts
-const SESSION_ORDER = [
-  'Megan_Davies',
-  'Alessandra_Wysocka',
-  'Kaela_Speicher',
-  'Dominika_Pawlas',
-  'Meaghan_Wozniak',
-  'Sumanta_Muth',
-  'Jane_Doe',
-]
-```
-
-If you forget, the session still works and is added at the end of the cycle.
-
-### 5. Preview it
-
-```sh
-npm run dev
-```
-
-It prints two addresses: **Local** (on the machine itself) and **Tunnel**, a public
-`https://...trycloudflare.com` link that works in any browser or on a phone, useful when you
-work on a remote machine over SSH. The tunnel link appears within about a minute and changes
-every time you start `npm run dev`. Use `npm run dev:local` if you don't want a public link.
-
-Open the home page (`/`) to see the slider, and `/sessions/jane_doe/` for the session page. Check it on a narrow
-browser window too. Phones and tablets show the rows stacked vertically. Then
-[publish](#preview-and-publish).
-
-## Choose the row layouts
-
-Each entry in `views` is one row with a layout `type` and up to two photos, `first` and
-`second`. Use `null` for a slot the layout doesn't use. `description` is always `null`.
-
-These layouts are used by the current sessions and look right. Copying a row from the
-example session is the quickest way to get one exactly right.
-
-| `type` | Layout | Photos | Example to copy |
-|---|---|---|---|
-| `0` | Two photos side by side | `first`, `second` | `Alessandra_Wysocka.md`, row 3 |
-| `1` | Two photos, staggered: first higher, second lower | `first`, `second` | `Meaghan_Wozniak.md`, row 1 |
-| `2` | Two photos, staggered: first lower, second higher | `first`, `second` | `Megan_Davies.md`, row 2 |
-| `3` | One large photo, centered | `first` **or** `second` | `Megan_Davies.md`, row 1 |
-| `12` | One big photo on the left | `first` | `Megan_Davies.md`, row 4 |
-| `13` | One big photo on the right | `second` | `Kaela_Speicher.md`, row 1 |
-| `14` | One big and one smaller photo | `first`, `second` | `Alessandra_Wysocka.md`, row 2 |
-
-Types `4`–`10` and `15` also exist in the code but no session uses them, so they
-haven't been checked. If you try one, look at it carefully in the preview at several
-window sizes.
+| Layout | Photos | Looks like |
+|---|---|---|
+| One photo, large, centered | First | One wide photo in the middle |
+| One photo, big, on the left | First | A big photo against the left edge |
+| One photo, big, on the right | First | A big photo against the right edge |
+| Two photos side by side | First, Second | Two photos next to each other |
+| Two photos, first higher | First, Second | Staggered: first higher, second lower |
+| Two photos, second higher | First, Second | Staggered: first lower, second higher |
+| One big and one smaller photo | First, Second | A big photo on the left, a smaller one beside it |
 
 Tips:
 
-- Alternating single-photo and two-photo rows reads well. Look at `Megan_Davies.md`.
-- On desktop a row fills about one screen height, so a session of 3–6 rows is typical.
-- A photo can appear in a row *and* be the `cover`.
+- Alternating single photos and pairs reads well; see Megan Davies.
+- On a computer a row fills about one screen height, so 3–6 rows is typical.
+- Phones and tablets ignore the layouts and show the photos one below the other.
 
-## Change an existing session
+## Change or remove a session
 
-- **Swap a photo:** put the new file in the session's folder, change its name in the `.md`
-  file, and delete the old file if nothing else uses it.
-- **Reorder rows:** move the `views` entries up or down.
-- **Edit credits:** change `info`.
-- **Remove a session:** delete its `.md` file and its photo folder, remove it from
-  `SESSION_ORDER`, and renumber `position` in the remaining sessions.
+- **Change anything:** open the session, edit, **Save**.
+- **Reorder sessions:** change **Position** in the sessions involved.
+- **Remove a session:** open it and choose **Delete**. Renumber the positions of the others if
+  you want to close the gap.
 
-## Preview and publish
+Every save is recorded on GitHub, so a mistake can always be undone; ask Daniel.
 
-1. **Preview** with `npm run dev`, locally or through the tunnel link it prints. Changes
-   to files show up in the browser immediately.
-2. **Check the production build** with `npm run build`. This is also what catches mistakes
-   (see below). The first build after adding photos takes a few minutes while it
-   creates the image versions; later builds reuse them.
-3. **Commit and open a pull request** with the photos and the `.md` file.
-4. **Publish** after the pull request is merged into `pretty-nice-studio-astro` (the
-   Pretty Nice Studio branch; this repo also holds another site, see the README):
+## About and Contact pages
 
-   ```sh
-   git checkout pretty-nice-studio-astro && git pull
-   npm run deploy
-   ```
+In **Pages** you can change the About text and photo, and the Contact photo.
 
-   This builds the site and uploads it to Cloudflare. It's live within a minute. Check
-   <https://pretty-nice-studio.daniel-ae9.workers.dev> (<https://www.prettynicestudio.com>
-   once the domain has moved to Cloudflare).
+## Editing the files (developers)
 
-To undo a bad publish, run `npx wrangler rollback`. It restores the previous version.
+Each session is a Markdown file, `src/content/sessions/<URL name>.md`; the editor writes the
+same files. The fields are checked by the schema in `src/content.config.ts`.
 
-## Rules and gotchas
-
-- **Photo names are matched by "contains".** A row photo named `JD_01` would also match
-  `JD_010` and `JD_011`. Use names that aren't prefixes of each other, e.g. always four digits:
-  `JD_0001`, `JD_0012`.
-- **`cover` names must be unique across all sessions**, not just within the session. The
-  home page looks covers up among every session's photos.
-- **Spaces in file names are fine** (`_MG_4841 v2.jpg`), as long as the name in the `.md`
-  file is identical, without `.jpg`.
-- **Names are case-sensitive.** `JD_0101` and `jd_0101` are different.
-- **Indentation in the `.md` header matters.** It's YAML. Use spaces, never tabs, and keep
-  the indentation of the examples.
-- **The folder name, `session:` value and file name must all match** (`Jane_Doe`).
-
-## When the build fails
-
-`npm run build` (and `npm run deploy`) refuses to build a site with broken sessions, and
-says what's wrong. The common messages:
-
-**A photo name doesn't match a file:**
+```yaml
+---
+title: Jane Doe
+session: Jane_Doe            # URL name; must match the file name
+position: 7
+info:
+  - role: 'Photographer'
+    name: 'Jane Doe'
+cover: https://pub-....r2.dev/uploads/jd-0101.webp
+photos:                      # rows are generated from these...
+  - https://pub-....r2.dev/uploads/jd-0102.webp
+  - https://pub-....r2.dev/uploads/jd-0103.webp
+views:                       # ...unless you list the rows
+  - type: single-center
+    first: https://pub-....r2.dev/uploads/jd-0102.webp
+  - type: pair-second-high
+    first: https://pub-....r2.dev/uploads/jd-0103.webp
+    second: https://pub-....r2.dev/uploads/jd-0104.webp
+---
 ```
-Session photo references don't match files in src/assets/sessions/:
-  - Jane_Doe views row 2 first: no photo named "JD_0130"
-```
-Fix the name in the `.md` file, or add the missing photo.
 
-**A photo name matches several files:**
-```
-  - Jane_Doe views row 2 first: "JD_01" matches several photos (Jane_Doe/JD_0101.jpg, Jane_Doe/JD_0102.jpg) - use a more specific name
-```
-Use the full file name (`JD_0101`).
+- **Photos** live in the site's Cloudflare R2 bucket (see `CLAUDE.md`). A photo field holds the
+  photo's URL, or its key in the bucket (`uploads/jd-0102.webp`). Upload with the editor, or
+  `npx wrangler r2 object put <bucket>/<key> --file <file> --remote`.
+- **Layout names** (`type`): `single-center`, `single-left`, `single-right`, `pair`,
+  `pair-first-high`, `pair-second-high`, `big-and-small` (in the table above, in that order).
+  They're defined in `src/lib/layouts.ts`; the old numbers still work.
+- **Preview:** `npm run dev` prints a public tunnel link to the dev server (see the README).
+- **Publish:** push to the site's branch (`pretty-nice-studio-astro`). Cloudflare builds and
+  deploys it. A pull request from another branch gets a preview link instead.
 
-**The photo folder is missing or misnamed:**
-```
-  - Jane_Doe: no photos in src/assets/sessions/Jane_Doe/
-```
-Check that the folder name matches `session:` exactly.
+## When something goes wrong
 
-**A field is missing or has the wrong type**, e.g. `position: seven`, a missing `cover`, or
-bad indentation. The error names the file and the field. Compare against an existing
-session file.
+If a save or push doesn't show up on the site after ~10 minutes, the build probably failed and
+the site still shows the previous version. Look at the build log: on GitHub, the commit's check
+mark (a red ✗ is a failure) links to it; or Cloudflare dashboard → Workers → the site →
+Deployments. Common messages:
 
-If something looks wrong in the browser but the build passes, compare your `.md` file
-with an existing session.
+**A photo can't be downloaded:**
+```
+Photo "https://pub-....r2.dev/uploads/jd-0130.webp" could not be loaded (wrong name, or not uploaded?)
+```
+The photo was deleted from the media library or the address is mistyped. Pick the photo again
+in the editor.
+
+**A field is missing or wrong**, e.g. no cover photo, or a URL name with spaces. The message
+names the file and the field.
+
+**A session needs `views` (rows) or `photos`:** add photos, or rows.

@@ -1,7 +1,6 @@
 ---
-templateKey: 'about-page'
-path: /about
 title: About
+photo: https://pub-20f91efd8dfa42779f43b607cb44a0a3.r2.dev/sessions/Megan_Davies/Phoeby-317.jpg
 ---
 We are retouching studio based in Poland, working worldwide. Specializing in high-end beauty and fashion retouch for photographers, creatives and fashion brands from all over the world.
 
