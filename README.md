@@ -28,7 +28,7 @@ site on the `sabinastu-astro` branch.
 
 ## Develop
 
-Requires Node 22 (see `.nvmrc`).
+Requires Node 22.23.4 or newer 22.x (see `.nvmrc`; `nvm install` picks it).
 
 ```sh
 npm install

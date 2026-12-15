@@ -58,7 +58,7 @@ Notes:
 
 ## Setup
 
-- Node 22 (`.nvmrc`; Astro needs >= 22.12, some deps prefer >= 22.19). `npm install`.
+- Node 22, at least 22.23.4 (Astro's minimum; `.nvmrc` says 22, so `nvm install` gets the latest 22). `npm install`.
 - `.npmrc` sets `legacy-peer-deps=true` on purpose (react-swipeable@4 declares React <= 16
   but works on 18). Don't remove it.
 - No `.env` is required. Optional build-time variable: `PUBLIC_CF_BEACON_TOKEN`
