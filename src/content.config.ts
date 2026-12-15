@@ -7,6 +7,8 @@ import { LAYOUT_NAMES } from './lib/layouts'
 // Photo fields hold the photo's URL in the site's R2 bucket (what the editor at /admin/
 // writes), or its key in the bucket, e.g. `sessions/Jane_Doe/JD_0101.jpg`. See src/lib/images.ts.
 const photo = z.string().min(1)
+// The editor saves an image field left empty as '' (e.g. the second slot of a one-photo row).
+const optionalPhoto = z.preprocess(v => (v === '' ? null : v), photo.nullish())
 
 const sessions = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/sessions' }),
@@ -22,8 +24,8 @@ const sessions = defineCollection({
     // The rows of the session page. Without them, rows are made from `photos`.
     views: z.array(z.object({
       type: z.union([z.enum(LAYOUT_NAMES), z.number().int()]),
-      first: photo.nullish(),
-      second: photo.nullish(),
+      first: optionalPhoto,
+      second: optionalPhoto,
       description: z.string().nullish(),
     })).optional(),
     photos: z.array(photo).optional(),
@@ -37,7 +39,7 @@ const pages = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/pages' }),
   schema: z.object({
     title: z.string(),
-    photo: photo.optional(),
+    photo: optionalPhoto,
   }),
 })
 
