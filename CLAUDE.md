@@ -114,8 +114,8 @@ There are no tests or linter in CI. Verify changes by building and checking page
   `public/admin/index.html`, config in `public/admin/config.yml`; keep its fields in sync with
   `src/content.config.ts`). Saving commits to this site's branch, which deploys it.
   - Sign-in: Worker `sveltia-cms-auth` (https://sveltia-cms-auth.daniel-ae9.workers.dev, deployed
-    from a clone of github.com/sveltia/sveltia-cms-auth) and a GitHub App installed on this repo
-    only; its client ID and secret are secrets of that Worker. The Worker's `ALLOWED_DOMAINS` var
+    from a clone of github.com/sveltia/sveltia-cms-auth) and the GitHub App `stuniel-sites-editor`
+    (public, so non-owners can sign in; installed on this repo only); its client ID and secret are secrets of that Worker. The Worker's `ALLOWED_DOMAINS` var
     lists the sites' hostnames. Editors need a GitHub account with write access to the repo.
   - Uploads go from the browser straight to R2 with an R2 API token: its access key ID is in
     `config.yml`, the secret is typed into the editor once per browser (the owner has it).
