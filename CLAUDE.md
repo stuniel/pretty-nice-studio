@@ -8,6 +8,12 @@ Unlike Pretty Nice Studio, this site may change its design freely.
 
 **This branch is Sabina's portfolio** (`sabinastu-astro`).
 
+**Who works on it:** Sabina (GitHub `sabinaStudzinska`), whose site it is, usually on her own Mac,
+and Daniel (`stuniel`), often over SSH. Sabina mostly uses the editor at `/admin/`; when she works
+here, explain in plain words, show changes with a preview link before committing, and remember
+that pushing to `sabinastu-astro` publishes the site. Her setup steps are in README.md
+("Getting started").
+
 ## This repo hosts two sites (one branch each)
 
 | Branch | Site | Cloudflare Worker | Production URL |
@@ -31,11 +37,17 @@ Unlike Pretty Nice Studio, this site may change its design freely.
 - To work on both at once, give the second branch its own folder:
   `git worktree add ../sabinastu sabinastu-astro` (then `npm install` there).
 
-## Preview links: always via the tunnel
+## Preview links: tunnel when the user is remote
 
-The user works on this machine remotely (over SSH), so `localhost` links are useless to them.
-**Whenever the user asks for a link, preview, or URL to see the site or a change, give them the
-tunnel URL, never a localhost/127.0.0.1 address.** Steps:
+Check `echo "$SSH_CONNECTION"` once per session:
+- **Set (the user works on this machine over SSH, as Daniel does):** `localhost` links are useless
+  to them. **Whenever the user asks for a link, preview, or URL to see the site or a change, give
+  them the tunnel URL, never a localhost/127.0.0.1 address**, following the steps below.
+- **Empty (the user is at this computer, e.g. Sabina on her Mac):** start `npm run dev:local` if
+  it isn't running and give http://localhost:4321 plus the page's path. Use the tunnel only if
+  they want to look on another device (e.g. their phone), and say that link is public.
+
+Tunnel steps:
 
 1. **Reuse a running tunnel.** If `.astro/dev-tunnel-url` exists and the launcher is alive
    (`kill -0 "$(cat .astro/dev-tunnel.pid)"`), that file holds the current URL. Skip to step 3.

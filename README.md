@@ -8,6 +8,73 @@ This branch, `sabinastu-astro`, is the portfolio. It started as a copy of the Pr
 site (branch `pretty-nice-studio-astro`) and still has its content and branding; the launch
 checklist in [CLAUDE.md](CLAUDE.md) lists what to replace.
 
+## Getting started (Sabina)
+
+Adding and editing sessions needs no setup: use the editor at
+**https://sabinastu.daniel-ae9.workers.dev/admin/** (see [docs/adding-sessions.md](docs/adding-sessions.md)).
+The steps below are for changing the site itself (design, texts, code) on your Mac.
+
+### Access (from Daniel)
+
+- **GitHub:** write access to `stuniel/pretty-nice-studio` (done: you're a collaborator as
+  `sabinaStudzinska`). That's all you need to work on the site and publish it.
+- **Photo uploads in the editor:** the R2 "Secret Access Key", which the editor asks for once per
+  browser. Ask Daniel for it (it's in his password manager); don't commit it or paste it anywhere else.
+- **Not needed:** a Cloudflare account. Pushing to GitHub builds and publishes the site; if a
+  build fails, run `npm run build` on your Mac to see the same error.
+
+### One-time setup
+
+In Terminal:
+
+```sh
+# Command line tools (git) and Homebrew, if you don't have them yet
+xcode-select --install
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+
+# GitHub CLI: signs git in to your GitHub account (choose HTTPS and "Login with a web browser")
+brew install gh
+gh auth login
+
+# Node.js via nvm (follow the line it prints about your shell profile, then open a new Terminal)
+brew install nvm
+
+# The site, in a folder named sabinastu, on your branch
+gh repo clone stuniel/pretty-nice-studio ~/sabinastu -- --branch sabinastu-astro
+cd ~/sabinastu
+nvm install     # installs the Node version in .nvmrc
+npm install
+```
+
+Optional: [Claude Code](https://claude.com/claude-code) (`brew install --cask claude-code`, then run
+`claude` in `~/sabinastu`). It reads [CLAUDE.md](CLAUDE.md), which explains this project to it, so
+you can ask for changes in plain words ("make the side text say ...", "add a new page ...").
+
+### Day to day
+
+```sh
+cd ~/sabinastu
+git pull                # get the latest, including what you saved in the editor
+npm run dev:local       # http://localhost:4321, updates as you edit; Ctrl+C to stop
+```
+
+The first start downloads and resizes the photos, which takes a few minutes; later starts are quick.
+
+When a change looks right, publish it:
+
+```sh
+git add -A
+git commit -m "Change the about text"
+git push                # publishes https://sabinastu.daniel-ae9.workers.dev in a few minutes
+```
+
+To check a bigger change online before publishing, put it on its own branch
+(`git switch -c new-design`, commit, `git push -u origin new-design`) and open a pull request into
+`sabinastu-astro` on GitHub: Cloudflare adds a preview link to it. Merging the pull request publishes.
+
+Stay on `sabinastu-astro` (or branches made from it): `pretty-nice-studio-astro` is the studio's
+live site.
+
 ## This repo hosts two sites (one branch each)
 
 | Branch | Site | Cloudflare Worker | Production URL |
