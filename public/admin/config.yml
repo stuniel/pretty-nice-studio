@@ -7,7 +7,7 @@ backend:
   name: github
   repo: stuniel/pretty-nice-studio
   branch: pretty-nice-studio-astro
-  # Sign-in helper (Cloudflare Worker sveltia-cms-auth + GitHub App "Pretty Nice sites editor").
+  # Sign-in helper (Cloudflare Worker sveltia-cms-auth + GitHub App stuniel-sites-editor).
   base_url: https://sveltia-cms-auth.daniel-ae9.workers.dev
   commit_messages:
     create: 'Add session {{slug}} (site editor)'
@@ -34,7 +34,7 @@ media_libraries:
         height: 2560
   # The secret access key is not stored here: the editor asks for it once per browser.
   cloudflare_r2:
-    access_key_id: R2_ACCESS_KEY_ID
+    access_key_id: a351691f676c9fab6a5b02bf651bc600
     bucket: pretty-nice-studio-photos
     account_id: eae9109b7b4a4c1ec716bfd107501e77
     public_url: https://pub-20f91efd8dfa42779f43b607cb44a0a3.r2.dev
